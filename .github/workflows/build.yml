@@ -1,0 +1,35 @@
+
+name: Build StaffDuty
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Projekt letöltése
+        uses: actions/checkout@v4
+
+      - name: Java 25 beállítása
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+          cache: maven
+
+      - name: StaffDuty fordítása
+        run: mvn -B -ntp clean package
+
+      - name: JAR feltöltése
+        uses: actions/upload-artifact@v4
+        with:
+          name: StaffDuty
+          path: target/StaffDuty.jar
+          if-no-files-found: error

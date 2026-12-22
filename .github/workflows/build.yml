@@ -13,38 +13,30 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout
+      - name: Projekt letöltése
         uses: actions/checkout@v4
 
-      - name: Java 25
+      - name: Java 25 beállítása
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '25'
           cache: maven
 
-      - name: Paper API verzió keresése
-        id: paper
-        shell: bash
-        run: |
-          curl -fsSL "https://repo.papermc.io/repository/maven-public/io/papermc/paper/paper-api/maven-metadata.xml" -o metadata.xml
-          VERSION=$(grep -oP '(?<=<version>)26\.1\.2[^<]*' metadata.xml | tail -n 1 || true)
-          if [ -z "$VERSION" ]; then
-            echo "::error::Nem található 26.1.2-es Paper API verzió."
-            exit 1
-          fi
-          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
-          echo "Paper API: $VERSION"
+      - name: ZIP kicsomagolása
+        run: unzip -q StaffDuty-projekt.zip -d projekt
 
       - name: StaffDuty fordítása
-        run: mvn -B -ntp -Dpaper.version=${{ steps.paper.outputs.version }} clean package
+        working-directory: projekt/StaffDuty
+        run: mvn -B -ntp clean package
 
       - name: JAR ellenőrzése
-        run: test -s target/StaffDuty.jar
+        run: |
+          jar tf projekt/StaffDuty/target/StaffDuty.jar | grep -x plugin.yml
 
       - name: JAR feltöltése
         uses: actions/upload-artifact@v4
         with:
           name: StaffDuty
-          path: target/StaffDuty.jar
+          path: projekt/StaffDuty/target/StaffDuty.jar
           if-no-files-found: error
